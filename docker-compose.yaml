@@ -1,0 +1,48 @@
+version: '3.9'
+services:
+  app:
+    build: ./app
+    container_name: app
+    depends_on:
+      - api
+    ports:
+      - 80:5002
+    networks:
+      - appnetwork
+
+  api:
+    build: ./api
+    container_name: api
+    depends_on:
+      - db
+    environment:
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: admin
+      MYSQL_DB: mydb
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "5001:5001"
+    networks:
+      - appnetwork
+  
+  db:
+    build: ./db
+    container_name: mysql-db
+    environment:
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: admin
+      MYSQL_DATABASE: mydb
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - appnetwork
+
+volumes:
+  db_data:
+
+networks:
+  appnetwork:
+    driver: bridge
